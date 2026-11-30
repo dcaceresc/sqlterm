@@ -467,6 +467,10 @@ func (u *UI) key(k *tcell.EventKey) *tcell.EventKey {
 	if u.closing {
 		return nil
 	}
+	if k.Key() == tcell.KeyRune && k.Rune() == '.' && k.Modifiers() == tcell.ModCtrl && u.app.GetFocus() == u.active().Editor.Area {
+		u.goToDefinition()
+		return nil
+	}
 	if saveAsShortcut(k) {
 		u.saveFileAs()
 		return nil

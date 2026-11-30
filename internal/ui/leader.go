@@ -26,7 +26,7 @@ func (u *UI) leaderGroups() map[rune][]command {
 		'b': group("d", "Close tab"),
 		'c': group("xAptTiq", "Execute SQL", "Apply definition", "Invoke procedure / function", "New routine template", "New table template", "Insert object name", "Generate SELECT"),
 		'd': group("cbdre", "Connections", "Change database", "Disconnect", "Refresh catalog", "Execution confirmations"),
-		's': group("odgh", "Search objects", "View definition", "Grouped / flat catalog", "History"),
+		's': group("odghj", "Search objects", "View definition", "Grouped / flat catalog", "History", "Go to definition"),
 		'r': group("yYhvem", "Copy results", "Copy with Headers", "Copy Headers", "Toggle row range", "Export results", "Technical messages"),
 		'u': group("wlCi", "Word wrap", "Line numbers", "Themes", "Language / Idioma"),
 		'w': u.layoutCommands(),
