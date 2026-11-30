@@ -335,6 +335,8 @@ Las sugerencias no ejecutan el SQL. No constituyen un servidor de lenguaje ni un
 
 La barra superior muestra entorno, conexión, base y estado. PROD se destaca con texto y color. **Espacio w** cambia la distribución, ajusta proporciones, oculta el catálogo o maximiza paneles; la distribución se guarda. En terminales pequeñas se muestra un panel a la vez y **F6**, **F7** y **F8** cambian entre objetos, editor y resultados.
 
+**Tab** recorre los controles visibles: editor → resultados → búsqueda del catálogo → tipo → objetos → editor. **Shift+Tab** va en sentido inverso. Se omiten los paneles ocultos; usa **F6**, **F7** o **F8** para mostrarlos. En el editor en modo INSERT, Tab conserva su función de edición o IntelliSense.
+
 **F1** abre ayuda contextual con secciones y búsqueda. Los selectores de conexiones, temas y bases se cancelan con un clic fuera, **Esc** o **Ctrl+C**. Cambiar de panel los cierra. Cancelar el selector de temas revierte la vista previa.
 
 ### Temas
@@ -360,6 +362,7 @@ La forma del cursor intenta cambiar de bloque en NORMAL y VISUAL a barra en INSE
 | F4 | Seleccionar o cambiar base |
 | F5 / F9 / F10 | Ejecutar / invocar / cancelar |
 | F6 / F7 / F8 | Objetos / editor / resultados |
+| Tab / Shift+Tab | Siguiente / anterior control visible (excepto en el editor en modo INSERT) |
 | Espacio (editor en NORMAL) | Menú jerárquico de acciones |
 | Ctrl+Space | Abrir IntelliSense |
 | Alt+Z | Alternar ajuste de línea |

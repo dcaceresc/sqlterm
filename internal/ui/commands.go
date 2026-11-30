@@ -119,6 +119,8 @@ func (u *UI) commandPalette() {
 	u.popup(panel, 100, 24)
 }
 
+const workspaceFocusHelp = "Tab cycles through visible workspace controls: editor → results → catalog search → type → objects. Shift+Tab goes backward. In the INSERT editor, Tab keeps its editing or completion behavior. Use F6/F7/F8 to show a hidden pane."
+
 func (u *UI) searchableHelp() {
 	context := "Editor"
 	if u.table.HasFocus() {
@@ -148,6 +150,9 @@ func (u *UI) searchableHelp() {
 		intro["Results"] += "\nExcel (.xlsx) stores headers and values as text, not formulas, and leaves NULL blank.\nThe Results heading indicates when results are partial or belong to earlier SQL. The destination stays in the top bar."
 		if u.cfg.Language == "es" {
 			intro = u.spanishHelp()
+		}
+		if selected != "Connections" {
+			intro[selected] = u.tr(workspaceFocusHelp) + "\n" + intro[selected]
 		}
 		for _, line := range strings.Split(u.tr(intro[selected]), "\n") {
 			if needle == "" || strings.Contains(strings.ToLower(line), needle) {

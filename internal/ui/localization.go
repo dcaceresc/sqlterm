@@ -74,6 +74,8 @@ func (u *UI) spanishHelp() map[string]string {
 }
 
 var spanish = map[string]string{
+	workspaceFocusHelp: "Tab recorre los controles visibles: editor → resultados → búsqueda del catálogo → tipo → objetos. Shift+Tab va en sentido inverso. En el editor en modo INSERT, Tab conserva su función de edición o autocompletado. Usa F6/F7/F8 para mostrar un panel oculto.",
+
 	"Files": "Archivos", "Tabs": "Pestañas", "Code": "Código", "Explore": "Explorar", "Preferences": "Preferencias",
 	"Space · Esc cancel · Backspace parent":         "Espacio · Esc cancelar · Retroceso volver",
 	"Results · Esc or Backspace cancel":             "Resultados · Esc o Retroceso cancelar",
