@@ -65,6 +65,7 @@ func (u *UI) spanishHelp() map[string]string {
 	intro["Editor"] += "\nEspacio en NORMAL abre acciones; pulsa la letra de la acción o Esc para cerrar. En INSERT escribe espacios. Enfoca el editor en NORMAL para abrir los comandos de Espacio.\nArchivos: Ctrl+O o Espacio f e explora carpetas; Espacio f n inicia una sesión nueva. Ctrl+S guarda directamente en la ruta actual. Ctrl+Shift+S o Espacio f S elige otro destino. Si la terminal informa Ctrl+Shift+S como Ctrl+S, se realiza un guardado normal. Tab/Shift+Tab cambia de campo; Enter selecciona; Esc cancela."
 	intro["Editor"] += "\nV selecciona la línea lógica completa; j/k extienden por líneas. gg va al inicio del archivo; ggVG selecciona todo el archivo. Ctrl+C conserva el modo actual y la selección; yy conserva NORMAL. y/d copian/cortan la selección y vuelven a NORMAL."
 	intro["Editor"] += "\nEl panel SQL usa Neovim 0.11+ aislado (nvim en PATH), sin la configuración personal de LazyVim. v incluye el carácter actual; los atajos globales de SQLTerm tienen prioridad. El pegado delimitado de Windows Terminal es literal y conserva NORMAL. No se ejecutan selecciones por bloques. No hay sustitución silenciosa si falta o termina Neovim; se bloquea guardar/ejecutar datos obsoletos."
+	intro["Editor"] += "\nCtrl+. sobre una tabla, procedimiento, función o vista abre su definición en otra pestaña sin ejecutar el SQL. Si la terminal no reconoce el atajo, usa Espacio s j en NORMAL."
 	intro["Editor"] += "\nSQL Server: EXEC procedimiento seguido de espacio muestra parámetros y tipos; @ filtra, Tab/Enter inserta @nombre = . Reaparece tras una coma entre argumentos; no ejecuta SQL."
 	intro["Results"] += "\nExcel (.xlsx) guarda cabeceras y valores como texto, no como fórmulas, y deja NULL en blanco.\nEl encabezado de Resultados indica si los resultados son parciales o corresponden al SQL anterior. El destino sigue en la barra superior."
 	intro["All shortcuts"] = strings.Join([]string{intro["Getting started"], intro["Editor"], intro["Objects"], intro["Results"], intro["Connections"],
@@ -394,4 +395,10 @@ var spanish = map[string]string{
 	"JSON · literal values unchanged":                       "JSON · valores literales sin cambios",
 	"Excel (.xlsx) · values stored as text":                  "Excel (.xlsx) · valores guardados como texto",
 	"Export received rows to new file":                      "Exportar filas recibidas a un archivo nuevo",
+
+	"Go to definition": "Ir a la definición",
+	"Ctrl+. or Space s j · open the object under the cursor in a new tab": "Ctrl+. o Espacio s j · abrir el objeto bajo el cursor en otra pestaña",
+	"No catalog definition at the cursor":                                 "No hay una definición del catálogo bajo el cursor",
+	"Multiple definitions match; use a schema-qualified name":             "Hay varias definiciones coincidentes; indica el esquema en el nombre",
+	"Definition not opened because the new tab was edited":                "No se abrió la definición porque la nueva pestaña fue editada",
 }

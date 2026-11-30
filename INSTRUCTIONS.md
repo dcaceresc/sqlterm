@@ -323,6 +323,8 @@ Cada conjunto se almacena en una carpeta temporal privada con un índice de offs
 
 Al iniciar, SQLTerm muestra su bienvenida en la barra de estado y mantiene el SQL vacío; no muestra la introducción de Neovim. Actualmente no restaura pestañas ni archivos de una ejecución anterior. Abre tus archivos con **Ctrl+O**.
 
+Con el cursor sobre el nombre de una tabla, procedimiento, función o vista, **Ctrl+.** abre su definición en otra pestaña conectada a la misma base. No se ejecuta el SQL del editor ni se cambia la pestaña original. La búsqueda usa el catálogo de la base actual; si el nombre coincide en varios esquemas, usa `esquema.objeto`. Si tu terminal no reconoce **Ctrl+.**, usa **Espacio s j** en NORMAL.
+
 En INSERT aparecen sugerencias después de escribir dos caracteres o un punto. **Ctrl+Space** las abre manualmente. Las flechas o **Ctrl+N/P** recorren la lista; **Tab** o **Enter** aceptan y **Esc** la cierra y vuelve a NORMAL.
 
 Se sugieren palabras del dialecto, esquemas, tablas, vistas y rutinas con firma. Sin conexión solo hay palabras SQL. Los objetos y columnas requieren catálogo. SQLTerm reconoce referencias y alias simples en `FROM`, `JOIN`, `UPDATE` e `INTO`, y obtiene columnas cuando son necesarias.
@@ -365,6 +367,7 @@ La forma del cursor intenta cambiar de bloque en NORMAL y VISUAL a barra en INSE
 | Tab / Shift+Tab | Siguiente / anterior control visible (excepto en el editor en modo INSERT) |
 | Espacio (editor en NORMAL) | Menú jerárquico de acciones |
 | Ctrl+Space | Abrir IntelliSense |
+| Ctrl+. / Espacio s j en NORMAL | Ir a la definición del objeto bajo el cursor en otra pestaña |
 | Alt+Z | Alternar ajuste de línea |
 | `gcc` / `gc` con movimiento / `gc` en VISUAL | Alternar comentarios en la línea actual / rango / selección |
 | Ctrl+O / Ctrl+S / Ctrl+N | Abrir / guardar / nueva pestaña |

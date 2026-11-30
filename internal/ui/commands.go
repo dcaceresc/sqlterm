@@ -31,6 +31,7 @@ func (u *UI) commands() []command {
 		{"Execute SQL", "F5 · selection or complete script; destination in top bar", "Editor", 'x', u.execute, connected},
 		{"Invoke procedure / function", "F9 · parameter form", "Objects", 'p', u.invokeSelected, connected},
 		{"Apply definition", "Review SQL before applying changes to the server", "Editor", 'a', u.applyDefinition, connected},
+		{"Go to definition", "Ctrl+. or Space s j · open the object under the cursor in a new tab", "Editor", 0, u.goToDefinition, connected},
 		{"Refresh catalog", "Retry loading database objects", "Objects", 'r', u.refreshCatalog, connected},
 		{"New session", "Ctrl+N · independent database connection", "Connections", 'n', func() { u.newTab(u.active()) }, nil},
 		{"Save SQL", "Ctrl+S · save directly to the current path", "Editor", 'w', u.saveFile, nil},

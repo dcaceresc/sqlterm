@@ -37,8 +37,9 @@ func TestTerminfoInputDispatch(t *testing.T) {
 			"0~i:quit ggVG\r\tSELECT '界'; -- " + "🙂"[:2],
 			"🙂"[2:] + "\x1b[201~\x16\x1b[12~\x1b[<4;7;4M\x1b[21~",
 		},
-		size:    tcell.WindowSize{Width: 80, Height: 24},
-		drained: make(chan struct{}),
+		size:       tcell.WindowSize{Width: 80, Height: 24},
+		inputReady: make(chan struct{}),
+		drained:    make(chan struct{}),
 	}
 	// El terminfo se fija explícitamente para no depender de TERM ni de una consola real.
 	profile, err := tcell.LookupTerminfo("xterm-truecolor")
@@ -50,7 +51,10 @@ func TestTerminfoInputDispatch(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	app := tview.NewApplication().SetScreen(screen).EnablePaste(true).EnableMouse(true)
+	// El lector de tcell puede arrancar antes de que se inicialicen los límites
+	// del ratón. El evento de tamaño inicial confirma que el parser ya los conoce.
+	readyScreen := &resizeReadyScreen{Screen: screen, ready: tty.inputReady}
+	app := tview.NewApplication().SetScreen(readyScreen).EnablePaste(true).EnableMouse(true)
 	pane := &inputRecorder{Box: tview.NewBox(), keysReady: make(chan struct{})}
 	var captured []keyPress
 	app.SetInputCapture(func(event *tcell.EventKey) *tcell.EventKey {
@@ -164,15 +168,32 @@ func (r *inputRecorder) MouseHandler() func(tview.MouseAction, *tcell.EventMouse
 	}
 }
 
+type resizeReadyScreen struct {
+	tcell.Screen
+	ready chan struct{}
+	once  sync.Once
+}
+
+func (s *resizeReadyScreen) PollEvent() tcell.Event {
+	event := s.Screen.PollEvent()
+	if resized, ok := event.(*tcell.EventResize); ok {
+		if width, height := resized.Size(); width == 80 && height == 24 {
+			s.once.Do(func() { close(s.ready) })
+		}
+	}
+	return event
+}
+
 type scriptedTTY struct {
-	mu       sync.Mutex
-	input    []string
-	output   bytes.Buffer
-	size     tcell.WindowSize
-	onResize func()
-	drained  chan struct{}
-	stopped  bool
-	closed   bool
+	mu         sync.Mutex
+	input      []string
+	output     bytes.Buffer
+	size       tcell.WindowSize
+	onResize   func()
+	inputReady chan struct{}
+	drained    chan struct{}
+	stopped    bool
+	closed     bool
 }
 
 func (tty *scriptedTTY) Start() error { return nil }
@@ -181,6 +202,11 @@ func (tty *scriptedTTY) Close() error { tty.closed = true; return nil }
 func (tty *scriptedTTY) Drain() error { close(tty.drained); return nil }
 
 func (tty *scriptedTTY) Read(p []byte) (int, error) {
+	select {
+	case <-tty.inputReady:
+	case <-tty.drained:
+		return 0, io.EOF
+	}
 	if len(tty.input) == 0 {
 		<-tty.drained
 		return 0, io.EOF

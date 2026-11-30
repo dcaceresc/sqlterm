@@ -306,6 +306,8 @@ Space f e opens the file browser; Space f n starts a new session.
 Ctrl+Shift+S or Space f S: choose another folder and file name.
 If the terminal cannot distinguish Ctrl+Shift+S from Ctrl+S, Ctrl+S saves in place.
 IntelliSense: automatic while typing; Ctrl+Space opens suggestions.
+Ctrl+. opens the table, procedure, function, or view under the cursor in a new tab without executing the SQL.
+If the terminal does not recognize Ctrl+., use Space s j in NORMAL.
 SQL Server: EXEC procedure + space lists parameter names/types; @ filters; Tab/Enter inserts @name = .
 Up/Down or Ctrl+N/P select; Tab/Enter accept; Esc closes and returns NORMAL.
 Ex commands are disabled in the editor. F1 opens help. Space b d closes the current tab; Space q q quits and keeps SQL tabs for next launch. Ctrl+C copies selected SQL in editor, copies the highlighted selection in results,

@@ -323,6 +323,8 @@ Each result set is stored in a private temporary directory with an offset index.
 
 On startup, SQLTerm shows its own welcome message in the status bar and leaves the SQL editor empty rather than showing the Neovim introduction. It currently does not restore tabs or files from a previous run. Open your files with **Ctrl+O**.
 
+With the cursor on a table, procedure, function, or view name, press **Ctrl+.** to open its definition in another tab connected to the same database. This does not run the editor SQL or change the original tab. Lookup uses the current database catalog; if a name matches in several schemas, use `schema.object`. If your terminal does not recognize **Ctrl+.**, use **Space s j** in NORMAL mode.
+
 In INSERT mode, suggestions appear after typing two characters or a period. **Ctrl+Space** opens them manually. The arrow keys or **Ctrl+N/P** move through the list. **Tab** or **Enter** accepts a suggestion, and **Esc** closes the list and returns to NORMAL.
 
 Suggestions include dialect keywords, schemas, tables, views, and routines with their signatures. Without a connection, only SQL keywords are available. Objects and columns require a catalog. SQLTerm recognizes simple references and aliases in `FROM`, `JOIN`, `UPDATE`, and `INTO`, and fetches columns as needed.
@@ -365,6 +367,7 @@ The cursor shape tries to switch from a block in NORMAL and VISUAL to a bar in I
 | Tab / Shift+Tab | Next / previous visible workspace control (except in the INSERT editor) |
 | Space (editor in NORMAL) | Hierarchical action menu |
 | Ctrl+Space | Open IntelliSense |
+| Ctrl+. / Space s j in NORMAL | Open the definition of the object under the cursor in a new tab |
 | Alt+Z | Toggle line wrapping |
 | `gcc` / `gc` with a motion / `gc` in VISUAL | Toggle comments on the current line / range / selection |
 | Ctrl+O / Ctrl+S / Ctrl+N | Open / save / new tab |
