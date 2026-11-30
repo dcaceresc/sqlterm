@@ -446,6 +446,7 @@ func (u *UI) key(k *tcell.EventKey) *tcell.EventKey {
 			u.dismiss()
 		}
 	}
+	hadSuggestions := u.suggestions != nil
 	if u.suggestionKey(k) {
 		return nil
 	}
@@ -553,19 +554,10 @@ func (u *UI) key(k *tcell.EventKey) *tcell.EventKey {
 	case tcell.KeyCtrlSpace:
 		u.complete()
 		return nil
-	case tcell.KeyTab:
-		if u.app.GetFocus() == u.search {
-			u.app.SetFocus(u.kind)
-		} else if u.app.GetFocus() == u.kind {
-			u.app.SetFocus(u.objects)
-		} else if u.app.GetFocus() == u.objects {
-			u.app.SetFocus(u.active().Editor.Area)
-		} else if u.app.GetFocus() == u.active().Editor.Area && u.active().Editor.Mode != "INSERT" {
-			u.app.SetFocus(u.table)
-		} else {
-			return k
+	case tcell.KeyTab, tcell.KeyBacktab:
+		if !hadSuggestions && u.cycleWorkspaceFocus(k) {
+			return nil
 		}
-		return nil
 	}
 	return k
 }

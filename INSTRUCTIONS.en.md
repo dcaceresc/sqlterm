@@ -335,6 +335,8 @@ Suggestions do not run SQL. IntelliSense is not a language server or a full sema
 
 The top bar shows the environment, connection, database, and status. PROD stands out in text and color. **Space w** changes the layout, adjusts proportions, hides the catalog, or maximizes panes. The layout is saved. Small terminals show one pane at a time, and **F6**, **F7**, and **F8** switch between objects, the editor, and results.
 
+**Tab** cycles through the visible workspace controls: editor → results → catalog search → type → objects → editor. **Shift+Tab** goes backward. Hidden panes are skipped; use **F6**, **F7**, or **F8** to show them. In the editor's INSERT mode, Tab keeps its editing or IntelliSense behavior.
+
 **F1** opens searchable, sectioned contextual help. Close the connection, theme, and database pickers by clicking outside them, pressing **Esc** or **Ctrl+C**, or switching panes. Canceling the theme picker reverts the preview.
 
 ### Themes
@@ -360,6 +362,7 @@ The cursor shape tries to switch from a block in NORMAL and VISUAL to a bar in I
 | F4 | Select or change the database |
 | F5 / F9 / F10 | Run / invoke / cancel |
 | F6 / F7 / F8 | Objects / editor / results |
+| Tab / Shift+Tab | Next / previous visible workspace control (except in the INSERT editor) |
 | Space (editor in NORMAL) | Hierarchical action menu |
 | Ctrl+Space | Open IntelliSense |
 | Alt+Z | Toggle line wrapping |
