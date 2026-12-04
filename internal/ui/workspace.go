@@ -35,7 +35,13 @@ func (u *UI) queryName(t *Tab) string {
 		return filepath.Base(t.Path)
 	}
 	if t.Object != nil {
-		return t.Object.Label() + " (" + u.tr("definition") + ")"
+		// Una definición se nombra como su archivo: solo esquema.nombre.sql, sin
+		// la firma con parámetros ni la marca de definición.
+		name := t.Object.Name + ".sql"
+		if t.Object.Schema != "" {
+			name = t.Object.Schema + "." + name
+		}
+		return name
 	}
 	for i, tab := range u.tabs {
 		if tab == t {

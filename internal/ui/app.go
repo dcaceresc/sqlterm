@@ -71,6 +71,7 @@ type UI struct {
 	vault                              credentials.Store
 	openSession                        func(context.Context, config.Profile, string) (*db.Session, error)
 	writeClipboard                     func(string) error
+	readClipboard                      func() (string, error)
 	copyingSQL                         bool
 	palette                            Palette
 	dialogCancel                       func()
@@ -102,6 +103,7 @@ func New(path string, cfg config.Config) *UI {
 		return session, diagnostic.Redact(err, password)
 	}
 	u.writeClipboard = clipboard.WriteAll
+	u.readClipboard = clipboard.ReadAll
 	if u.cfg.Folders == nil {
 		u.cfg.Folders = []string{"DEV", "QA", "PROD"}
 	}
@@ -468,7 +470,9 @@ func (u *UI) key(k *tcell.EventKey) *tcell.EventKey {
 	if u.closing {
 		return nil
 	}
-	if k.Key() == tcell.KeyRune && k.Rune() == '.' && k.Modifiers() == tcell.ModCtrl && u.app.GetFocus() == u.active().Editor.Area {
+	// Algunos terminales entregan Ctrl+. con Shift añadido; basta con que el
+	// modificador Ctrl esté presente para reconocer el atajo de definición.
+	if k.Key() == tcell.KeyRune && k.Rune() == '.' && k.Modifiers()&tcell.ModCtrl != 0 && u.app.GetFocus() == u.active().Editor.Area {
 		u.goToDefinition()
 		return nil
 	}

@@ -249,7 +249,7 @@ func TestNeovimUIBlocksStaleOrBlockwiseExecutionAndSave(t *testing.T) {
 		tab.Editor.SetText("SELECT 1;")
 		dispatchModified(u, tcell.KeyCtrlV, 0, 0)
 		u.execute()
-		if !strings.Contains(tab.Status, "blockwise") {
+		if !strings.Contains(tab.Status, "Blockwise") {
 			t.Errorf("blockwise execution status=%q", tab.Status)
 		}
 		u.saveFile()
@@ -373,6 +373,62 @@ func TestNeovimExPromptDisabled(t *testing.T) {
 		send("0d:")
 		if e.Mode != "NORMAL" || e.Area.GetText() != "SELECT ::name;" || e.Err() != nil {
 			t.Errorf("colon with pending operator: mode=%q text=%q err=%v", e.Mode, e.Area.GetText(), e.Err())
+		}
+	})
+}
+
+func TestNeovimUIBlockwiseSelectionWarnsOnlyWhenExecutingOrSaving(t *testing.T) {
+	u := runningNeovimUI(t)
+	path := filepath.Join(t.TempDir(), "keep.sql")
+	if err := os.WriteFile(path, []byte("original"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	u.app.QueueUpdateDraw(func() {
+		tab := u.active()
+		tab.Path = path
+		if err := tab.Editor.SetText("SELECT 1;\nSELECT 2;"); err != nil {
+			t.Error(err)
+		}
+		dispatchModified(u, tcell.KeyCtrlV, 0, 0)
+		dispatchModified(u, tcell.KeyRune, 'j', 0)
+		if strings.Contains(tab.Status, "Neovim:") || tab.Editor.Err() != nil {
+			t.Errorf("selecting by blocks must not be an editor error: status=%q err=%v", tab.Status, tab.Editor.Err())
+		}
+		u.execute()
+		if !strings.Contains(tab.Status, "Blockwise") {
+			t.Errorf("execute status=%q", tab.Status)
+		}
+		u.saveFile()
+		data, err := os.ReadFile(path)
+		if err != nil || string(data) != "original" {
+			t.Errorf("saved=%q err=%v", data, err)
+		}
+	})
+}
+
+func TestNeovimUIBlockwiseWarningIsTranslated(t *testing.T) {
+	if _, err := exec.LookPath("nvim"); err != nil {
+		t.Skip("Neovim is not installed")
+	}
+	u := runningUI(t, config.Config{Language: "es"})
+	u.app.QueueUpdateDraw(func() {
+		u.nativeEditors = true
+		if err := u.activateNeovim(u.active()); err != nil {
+			t.Error(err)
+			return
+		}
+		u.app.SetFocus(u.active().Editor.Area)
+	})
+	u.app.QueueUpdateDraw(func() {
+		tab := u.active()
+		if err := tab.Editor.SetText("SELECT 1;"); err != nil {
+			t.Error(err)
+			return
+		}
+		dispatchModified(u, tcell.KeyCtrlV, 0, 0)
+		u.execute()
+		if !strings.Contains(tab.Status, "La selección por bloques") {
+			t.Errorf("status=%q", tab.Status)
 		}
 	})
 }

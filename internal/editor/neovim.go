@@ -34,6 +34,15 @@ func (e *Editor) EnableNeovim(options nvim.Options) error {
 	if err = s.SetText(text); err == nil {
 		err = s.Configure(e.View.numbers, e.View.wrap)
 	}
+	// El aviso de copia se captura al arrancar, como OnRedraw: se define antes
+	// de EnableNeovim y la sesión lo invoca fuera del hilo de la interfaz.
+	if err == nil && e.OnYank != nil {
+		err = s.OnYank(e.OnYank)
+	}
+	// gd en modo Normal también se captura al arrancar, por el mismo motivo.
+	if err == nil && e.OnGoDefinition != nil {
+		err = s.OnGoDefinition(e.OnGoDefinition)
+	}
 	if err == nil {
 		err = e.Refresh()
 	}
@@ -71,7 +80,18 @@ func (e *Editor) SetNeovimTheme(theme nvim.Theme) error {
 	return e.native.session.SetTheme(theme)
 }
 
-// Err evita que una selección desconocida o un hijo muerto se conviertan en ejecutar todo.
+// SeedClipboard copia texto al registro sin nombre de la sesión aislada para
+// pegar lo copiado en otra pestaña; no hace nada sin sesión activa.
+func (e *Editor) SeedClipboard(text string) error {
+	n := e.native
+	if n == nil || n.session == nil {
+		return nil
+	}
+	return n.session.SeedRegister(text)
+}
+
+// Err informa fallos del editor: sesión muerta, RPC roto o texto no válido.
+// Una selección no ejecutable se consulta aparte en SelectionError.
 func (e *Editor) Err() error {
 	if n := e.native; n != nil {
 		if n.err != nil {
@@ -80,9 +100,16 @@ func (e *Editor) Err() error {
 		if n.session == nil {
 			return nvim.ErrClosed
 		}
-		if err := n.session.Err(); err != nil {
-			return err
-		}
+		return n.session.Err()
+	}
+	return nil
+}
+
+// SelectionError explica por qué la selección actual no se puede ejecutar ni guardar.
+// No es un error del editor: si Refresh lo devolviera, la barra de estado lo repetiría
+// en cada tecla mientras el usuario solo está seleccionando.
+func (e *Editor) SelectionError() error {
+	if n := e.native; n != nil && n.session != nil && n.err == nil {
 		_, _, err := n.snapshot.SelectedText()
 		return err
 	}
@@ -118,7 +145,7 @@ func (e *Editor) Refresh() error {
 	if oldMode != e.Mode && e.OnMode != nil {
 		e.OnMode(e.Mode)
 	}
-	return e.Err()
+	return n.session.Err()
 }
 
 func nativeMode(mode string) string {

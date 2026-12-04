@@ -148,9 +148,13 @@ Controles principales:
 - **Ctrl+R** en NORMAL: rehacer.
 - `/`: buscar con vuelta al inicio.
 
-La selección sigue la semántica nativa de Neovim: `v` incluye el carácter actual y `V` selecciona líneas completas. `y` usa los registros de Neovim y vuelve a NORMAL; Ctrl+C copia al portapapeles del sistema sin cambiar el modo ni la selección. Usa Ctrl+S y Ctrl+Shift+S para guardar desde SQLTerm: el buffer de Neovim es temporal y no tiene una ruta propia.
+La selección sigue la semántica nativa de Neovim: `v` incluye el carácter actual y `V` selecciona líneas completas. `y` escribe en el portapapeles del sistema y vuelve a NORMAL; Ctrl+C copia la selección al portapapeles sin cambiar el modo ni la selección. Usa Ctrl+S y Ctrl+Shift+S para guardar desde SQLTerm: el buffer de Neovim es temporal y no tiene una ruta propia.
 
-En Windows Terminal, el backend actualizado usa pegado delimitado: Ctrl+V interceptado por la terminal llega como texto literal, no como comandos Vim, y no activa INSERT desde NORMAL. Cuando Ctrl+V llega como una tecla normal a Neovim, conserva su significado nativo de selección visual por bloques. La ejecución SQL no admite selecciones por bloques: muestra un error en lugar de ejecutar el documento completo.
+Cada pestaña SQL es un Neovim aislado sin registros compartidos. Al copiar con `y` el texto va al portapapeles del sistema, y al activar una pestaña SQLTerm siembra su registro sin nombre desde ese portapapeles: `p` y Ctrl+V pegan lo copiado en otra pestaña.
+
+Ir a la definición tiene tres caminos: Ctrl+., `gd` en modo NORMAL y Espacio s j. Usa `gd` cuando tu terminal no distinga Ctrl+.: algunos terminales y distribuciones de teclado entregan Ctrl+. como `:`, y entonces SQLTerm solo puede mostrar el aviso de comandos Ex desactivados.
+
+En Windows Terminal, el backend actualizado usa pegado delimitado: Ctrl+V interceptado por la terminal llega como texto literal, no como comandos Vim, y no activa INSERT desde NORMAL. Cuando Ctrl+V llega como una tecla normal a Neovim, conserva su significado nativo de selección visual por bloques. La ejecución SQL no admite selecciones por bloques: al ejecutar o guardar con una, muestra un aviso y no ejecuta el documento ni sobrescribe el archivo.
 
 Los atajos globales de SQLTerm (F1–F10, Ctrl+S, Ctrl+Shift+S, Ctrl+O, Ctrl+C, Ctrl+N, Alt+Z) mantienen prioridad. Con el editor en modo NORMAL, Espacio abre el menú jerárquico; pulsa las letras del grupo y la acción, o Esc para cerrar. En INSERT, Espacio sigue escribiendo espacios. F11 y Ctrl+P ya no abren acciones; Ctrl+P conserva su función nativa y de navegación en IntelliSense. Los demás comandos del editor los interpreta Neovim. La sesión está aislada de tu configuración, pero el editor integrado no es un sandbox.
 

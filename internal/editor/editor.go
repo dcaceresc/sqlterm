@@ -15,6 +15,9 @@ type Editor struct {
 	native   *nativeEditor
 	OnRedraw func()
 	OnError  func(error)
+	OnYank   func(text string, regtype string)
+	// OnGoDefinition recibe el aviso de gd en modo Normal y abre la definición.
+	OnGoDefinition func()
 }
 
 func New() *Editor {

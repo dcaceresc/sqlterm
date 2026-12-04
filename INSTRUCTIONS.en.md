@@ -148,9 +148,13 @@ Main controls:
 - **Ctrl+R** in NORMAL: redo.
 - `/`: search with wraparound.
 
-Selection follows native Neovim behavior: `v` includes the current character and `V` selects whole lines. `y` uses Neovim registers and returns to NORMAL; Ctrl+C copies to the system clipboard without changing the mode or selection. Use Ctrl+S and Ctrl+Shift+S to save through SQLTerm: the Neovim buffer is temporary and has no path of its own.
+Selection follows native Neovim behavior: `v` includes the current character and `V` selects whole lines. `y` writes to the system clipboard and returns to NORMAL; Ctrl+C copies the selection to the clipboard without changing the mode or selection. Use Ctrl+S and Ctrl+Shift+S to save through SQLTerm: the Neovim buffer is temporary and has no path of its own.
 
-In Windows Terminal, the updated backend uses bracketed paste. When the terminal intercepts Ctrl+V, the paste arrives as literal text rather than Vim commands and does not enter INSERT from NORMAL. When Ctrl+V reaches Neovim as a regular keystroke, it retains its native visual block selection behavior. SQL execution does not support block selections: it displays an error rather than running the entire document.
+Each SQL tab is an isolated Neovim without shared registers. Copying with `y` writes the system clipboard, and activating a tab seeds its unnamed register from that clipboard: `p` and Ctrl+V paste what another tab copied.
+
+Go to definition has three paths: Ctrl+., `gd` in NORMAL mode, and Space s j. Use `gd` when your terminal cannot distinguish Ctrl+.: some terminals and keyboard layouts deliver Ctrl+. as `:`, and SQLTerm can then only show the Ex commands disabled notice.
+
+In Windows Terminal, the updated backend uses bracketed paste. When the terminal intercepts Ctrl+V, the paste arrives as literal text rather than Vim commands and does not enter INSERT from NORMAL. When Ctrl+V reaches Neovim as a regular keystroke, it retains its native visual block selection behavior. SQL execution does not support block selections: executing or saving with one shows a warning and does not run the document or overwrite the file.
 
 SQLTerm's global shortcuts (F1–F10, Ctrl+S, Ctrl+Shift+S, Ctrl+O, Ctrl+C, Ctrl+N, Alt+Z) take precedence. With the editor in NORMAL mode, Space opens the hierarchical menu. Press the group and action keys, or Esc to close it. In INSERT, Space still types a space. F11 and Ctrl+P no longer open actions; Ctrl+P keeps its native and IntelliSense navigation behavior. Neovim interprets other editor commands. The session is isolated from your configuration, but the embedded editor is not a sandbox.
 

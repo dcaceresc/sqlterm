@@ -72,6 +72,25 @@ func (s *Session) Paste(text string) error {
 	})
 }
 
+// SeedRegister coloca texto charwise en el registro sin nombre: cada pestaña es
+// un hijo aislado sin registros compartidos, así el pegado entre pestañas usa el
+// portapapeles sembrado al activar la sesión.
+func (s *Session) SeedRegister(text string) error {
+	if !validText(text) {
+		return ErrUnsupportedText
+	}
+	return s.run(func() error {
+		var ok bool
+		if err := s.v.ExecLua(`local text = ...; return vim.fn.setreg('"', text, 'v') == 0`, &ok, text); err != nil {
+			return err
+		}
+		if !ok {
+			return errors.New("nvim: could not seed unnamed register")
+		}
+		return nil
+	})
+}
+
 // Snapshot consulta en un solo RPC el buffer SQL, el cursor y la selección real de Neovim.
 func (s *Session) Snapshot() (Snapshot, error) {
 	// El canal local evita compartir un resultado que aún se escribe tras un timeout.

@@ -401,4 +401,7 @@ var spanish = map[string]string{
 	"No catalog definition at the cursor":                                 "No hay una definición del catálogo bajo el cursor",
 	"Multiple definitions match; use a schema-qualified name":             "Hay varias definiciones coincidentes; indica el esquema en el nombre",
 	"Definition not opened because the new tab was edited":                "No se abrió la definición porque la nueva pestaña fue editada",
+
+	"Blockwise selection is not supported for execution; use v or V": "La selección por bloques no se puede ejecutar; usa v o V",
+	"Selection is not a contiguous text range; use v or V":            "La selección no es un rango de texto contiguo; usa v o V",
 }

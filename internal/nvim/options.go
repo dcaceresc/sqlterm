@@ -1,5 +1,60 @@
 package nvim
 
+import "errors"
+
+// yankLua registra el aviso TextYankPost y notifica a Go el texto copiado con y
+// en el registro sin nombre; un registro con nombre no cruza al portapapeles.
+const yankLua = `
+vim.api.nvim_create_autocmd('TextYankPost', {
+  group = vim.api.nvim_create_augroup('sqlterm_yank', { clear = true }),
+  callback = function()
+    if vim.v.event.regname ~= '' then
+      return
+    end
+    local text = vim.fn.getreg('"')
+    vim.rpcnotify(0, 'sqlterm_yank', text, vim.v.event.regtype)
+  end,
+})
+`
+
+// definitionLua asigna gd en modo Normal al aviso que abre la definición en
+// SQLTerm, sin mover el cursor ni cambiar el texto. Se instala solo cuando Go
+// registra su manejador, así que nunca queda un aviso sin destino.
+const definitionLua = `
+vim.keymap.set('n', 'gd', function()
+  vim.rpcnotify(0, 'sqlterm_gd')
+end, {silent = true})
+`
+
+// OnGoDefinition registra el aviso de la asignación gd. La función se invoca
+// desde el hilo de notificaciones de RPC: no debe tocar estado de la interfaz.
+func (s *Session) OnGoDefinition(fn func()) error {
+	if fn == nil {
+		return errors.New("nvim: nil definition callback")
+	}
+	if err := s.v.RegisterHandler("sqlterm_gd", fn); err != nil {
+		return err
+	}
+	return s.run(func() error {
+		return s.v.ExecLua(definitionLua, nil)
+	})
+}
+
+// OnYank registra la función que recibe el texto copiado con y dentro de la
+// sesión aislada. La función se invoca desde el hilo de notificaciones de RPC:
+// no debe hacer RPC ni tocar estado de la interfaz directamente.
+func (s *Session) OnYank(fn func(text string, regtype string)) error {
+	if fn == nil {
+		return errors.New("nvim: nil yank callback")
+	}
+	if err := s.v.RegisterHandler("sqlterm_yank", fn); err != nil {
+		return err
+	}
+	return s.run(func() error {
+		return s.v.ExecLua(yankLua, nil)
+	})
+}
+
 // Configure conserva las opciones de presentación que controla SQLTerm.
 func (s *Session) Configure(numbers, wrap bool) error {
 	return s.run(func() error {
